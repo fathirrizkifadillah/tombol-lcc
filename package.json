@@ -1,0 +1,14 @@
+{
+  "name": "tombol-lcc",
+  "version": "1.0.0",
+  "description": "Aplikasi tombol buzzer real-time untuk Lomba Cerdas Cermat (LCC)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}

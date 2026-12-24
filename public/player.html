@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tombol LCC — HP Peserta</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --team-color: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .screen {
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= JOIN SCREEN ================= */
+    #joinScreen {
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 65%);
+      overflow-y: auto;
+    }
+
+    .join-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .join-head {
+      text-align: center;
+    }
+
+    .join-emoji {
+      font-size: 44px;
+      margin-bottom: 8px;
+    }
+
+    .join-head h1 {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .join-head p {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #0b1120;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--team-color);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      transform: scale(0.95);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .color-opt {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .color-opt.selected {
+      border-color: #ffffff;
+      transform: scale(1.12);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
+    }
+
+    .sound-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sound-select {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #0b1120;
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .sound-select:focus {
+      border-color: var(--team-color);
+    }
+
+    .btn-preview-sound {
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-preview-sound:active {
+      transform: scale(0.95);
+    }
+
+    .team-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-join {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      background: var(--team-color);
+      background: linear-gradient(135deg, var(--team-color), color-mix(in srgb, var(--team-color) 70%, #000));
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-join:active {
+      transform: scale(0.98);
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 0.84rem;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    /* ================= BUZZER SCREEN ================= */
+    #buzzerScreen {
+      justify-content: space-between;
+      transition: background 0.25s ease;
+      background: radial-gradient(circle at center, #131c31 0%, var(--bg) 70%);
+    }
+
+    #buzzerScreen.state-winner {
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.35) 0%, #052e16 75%);
+    }
+
+    #buzzerScreen.state-locked {
+      background: radial-gradient(circle at center, rgba(239, 68, 68, 0.14) 0%, #090d16 75%);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: rgba(17, 24, 39, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .team-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .team-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--team-color);
+      flex-shrink: 0;
+      box-shadow: 0 0 10px var(--team-color);
+    }
+
+    .team-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-switch {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .offline-banner {
+      background: rgba(245, 158, 11, 0.2);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      text-align: center;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .buzzer-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 26px;
+      text-align: center;
+    }
+
+    .round-pill {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    /* Giant Tactile Arcade Buzzer */
+    .buzzer-btn {
+      position: relative;
+      width: min(74vw, 310px);
+      height: min(74vw, 310px);
+      border-radius: 50%;
+      border: 8px solid rgba(255, 255, 255, 0.16);
+      background: var(--team-color);
+      background: radial-gradient(
+        circle at 35% 30%,
+        color-mix(in srgb, var(--team-color) 85%, #ffffff),
+        var(--team-color) 55%,
+        color-mix(in srgb, var(--team-color) 65%, #000000)
+      );
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 14px 0 rgba(0, 0, 0, 0.45),
+        0 24px 55px rgba(0, 0, 0, 0.45),
+        inset 0 6px 18px rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 16px 0 color-mix(in srgb, var(--team-color) 48%, #000000),
+        0 24px 55px color-mix(in srgb, var(--team-color) 45%, transparent),
+        inset 0 6px 18px rgba(255, 255, 255, 0.35);
+      transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.18s ease, background 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .buzzer-btn:not(:disabled):active,
+    .buzzer-btn.pressed {
+      transform: translateY(12px) scale(0.97);
+      box-shadow:
+        0 4px 0 color-mix(in srgb, var(--team-color) 48%, #000000),
+        0 8px 20px color-mix(in srgb, var(--team-color) 35%, transparent),
+        inset 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .buzzer-btn.winner-style {
+      background: radial-gradient(circle at 35% 30%, #34d399, #10b981 55%, #047857);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow:
+        0 10px 0 #065f46,
+        0 0 70px rgba(16, 185, 129, 0.7),
+        inset 0 6px 20px rgba(255, 255, 255, 0.35);
+      cursor: default;
+    }
+
+    .buzzer-btn.locked-style {
+      background: radial-gradient(circle at 35% 30%, #475569, #334155 60%, #1e293b);
+      border-color: rgba(255, 255, 255, 0.08);
+      transform: translateY(10px);
+      box-shadow:
+        0 4px 0 #0f172a,
+        0 8px 20px rgba(0, 0, 0, 0.4);
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .buzzer-icon {
+      font-size: 3.2rem;
+      line-height: 1;
+    }
+
+    .buzzer-label {
+      font-size: clamp(1.7rem, 7vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .status-box {
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 12px;
+    }
+
+    .status-main {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .status-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .winner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .footer-hint {
+      text-align: center;
+      padding: 12px 16px 18px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- SCREEN 1: JOIN -->
+  <section class="screen" id="joinScreen">
+    <form class="join-card" id="joinForm" autocomplete="off">
+      <div class="join-head">
+        <div class="join-emoji">🔔</div>
+        <h1>TOMBOL LCC</h1>
+        <p>Masukkan nama tim / meja kamu buat mulai</p>
+      </div>
+
+      <div>
+        <label class="field-label" for="nameInput">Nama Tim / Peserta</label>
+        <input
+          class="text-input"
+          id="nameInput"
+          type="text"
+          maxlength="30"
+          placeholder="Contoh: Tim A / Meja 1"
+          required
+        />
+        <div class="quick-chips">
+          <button class="chip" type="button" data-name="Tim A">Tim A</button>
+          <button class="chip" type="button" data-name="Tim B">Tim B</button>
+          <button class="chip" type="button" data-name="Tim C">Tim C</button>
+          <button class="chip" type="button" data-name="Tim D">Tim D</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="field-label">Pilih Warna Tim</span>
+        <div class="color-grid" id="colorGrid">
+          <button type="button" class="color-opt selected" data-color="#ef4444" style="background: #ef4444;" aria-label="Merah"></button>
+          <button type="button" class="color-opt" data-color="#3b82f6" style="background: #3b82f6;" aria-label="Biru"></button>
+          <button type="button" class="color-opt" data-color="#10b981" style="background: #10b981;" aria-label="Hijau"></button>
+          <button type="button" class="color-opt" data-color="#f59e0b" style="background: #f59e0b;" aria-label="Kuning"></button>
+          <button type="button" class="color-opt" data-color="#a855f7" style="background: #a855f7;" aria-label="Ungu"></button>
+          <button type="button" class="color-opt" data-color="#06b6d4" style="background: #06b6d4;" aria-label="Cyan"></button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="soundSelect">Pilih Suara Bel Tim</label>
+        <div class="sound-row">
+          <select class="sound-select" id="soundSelect"></select>
+          <button type="button" class="btn-preview-sound" id="btnPreviewSound">🔊 Tes</button>
+        </div>
+      </div>
+
+      <div class="error-msg" id="joinError"></div>
+
+      <button class="btn-join" type="submit" id="btnJoinSubmit">
+        MASUK KE LOMBA →
+      </button>
+    </form>
+  </section>
+
+  <!-- SCREEN 2: BUZZER -->
+  <section class="screen hidden" id="buzzerScreen">
+    <div class="top-bar">
+      <div class="team-badge">
+        <span class="team-dot" id="topTeamDot"></span>
+        <div style="min-width: 0;">
+          <div class="team-title" id="topTeamName">Tim A</div>
+          <div class="team-sub" id="topTeamSound">🔔 Bel LCC Klasik</div>
+        </div>
+      </div>
+      <button class="btn-switch" id="btnSwitchTeam" type="button">Ganti Tim</button>
+    </div>
+
+    <div class="offline-banner hidden" id="offlineBanner">
+      ⚠️ Koneksi terputus — menghubungkan ulang...
+    </div>
+
+    <div class="buzzer-stage">
+      <div class="round-pill" id="roundPill">RONDE #1</div>
+
+      <button class="buzzer-btn" id="buzzerBtn" type="button">
+        <span class="buzzer-icon" id="buzzerIcon">🔔</span>
+        <span class="buzzer-label" id="buzzerLabel">PENCET!</span>
+      </button>
+
+      <div class="status-box" id="statusBox">
+        <div class="status-main" id="statusMain">SIAP!</div>
+        <div class="status-sub" id="statusSub">Tekan tombol secepat mungkin saat tahu jawabannya</div>
+      </div>
+    </div>
+
+    <div class="footer-hint">
+      Jangan tutup layar selama lomba berlangsung
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/sounds.js"></script>
+  <script>
+    const STORAGE_KEY = 'tombol_lcc_player_v1';
+    const socket = io();
+
+    // Elements
+    const joinScreen = document.getElementById('joinScreen');
+    const buzzerScreen = document.getElementById('buzzerScreen');
+    const joinForm = document.getElementById('joinForm');
+    const nameInput = document.getElementById('nameInput');
+    const soundSelect = document.getElementById('soundSelect');
+    const btnPreviewSound = document.getElementById('btnPreviewSound');
+    const joinError = document.getElementById('joinError');
+    const topTeamName = document.getElementById('topTeamName');
+    const topTeamSound = document.getElementById('topTeamSound');
+    const offlineBanner = document.getElementById('offlineBanner');
+    const roundPill = document.getElementById('roundPill');
+    const buzzerBtn = document.getElementById('buzzerBtn');
+    const buzzerIcon = document.getElementById('buzzerIcon');
+    const buzzerLabel = document.getElementById('buzzerLabel');
+    const statusBox = document.getElementById('statusBox');
+
+    let selectedColor = '#ef4444';
+    let selectedSound = 'bell';
+    let currentPlayer = null; // { playerId, name, color, sound }
+    let latestState = null;
+    let isConnected = false;
+    let buzzInFlight = false;
+
+    // Populate sound options
+    LccSounds.LIST.forEach((s) => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.icon} ${s.name}`;
+      soundSelect.appendChild(opt);
+    });
+
+    function applyTeamSound(soundId) {
+      const meta = LccSounds.getMeta(soundId);
+      selectedSound = meta.id;
+      soundSelect.value = meta.id;
+    }
+
+    soundSelect.addEventListener('change', () => {
+      applyTeamSound(soundSelect.value);
+      LccSounds.play(selectedSound);
+    });
+
+    btnPreviewSound.addEventListener('click', () => {
+      LccSounds.play(selectedSound);
+    });
+
+    function applyTeamColor(color) {
+      selectedColor = color;
+      document.documentElement.style.setProperty('--team-color', color);
+      document.querySelectorAll('.color-opt').forEach((btn) => {
+        btn.classList.toggle('selected', btn.dataset.color === color);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function vibrate(pattern) {
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate(pattern);
+        } catch {}
+      }
+    }
+
+    // Color picker
+    document.querySelectorAll('.color-opt').forEach((btn) => {
+      btn.addEventListener('click', () => applyTeamColor(btn.dataset.color));
+    });
+
+    // Quick name chips
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        nameInput.value = chip.dataset.name;
+        nameInput.focus();
+      });
+    });
+
+    function savePlayer(player) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
+      } catch {}
+    }
+
+    function loadSavedPlayer() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function clearSavedPlayer() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+    }
+
+    function showJoinScreen() {
+      buzzerScreen.classList.add('hidden');
+      joinScreen.classList.remove('hidden');
+      if (currentPlayer) {
+        nameInput.value = currentPlayer.name;
+        applyTeamColor(currentPlayer.color);
+        applyTeamSound(currentPlayer.sound || 'bell');
+      }
+    }
+
+    function showBuzzerScreen() {
+      joinScreen.classList.add('hidden');
+      buzzerScreen.classList.remove('hidden');
+      topTeamName.textContent = currentPlayer.name;
+      const meta = LccSounds.getMeta(currentPlayer.sound);
+      topTeamSound.textContent = `${meta.icon} ${meta.name}`;
+      applyTeamColor(currentPlayer.color);
+      applyTeamSound(currentPlayer.sound || 'bell');
+      if (latestState) renderBuzzerUI(latestState);
+    }
+
+    function joinServer(playerData, silent = false) {
+      joinError.textContent = '';
+      socket.emit('player:join', playerData, (res) => {
+        if (!res || !res.ok) {
+          if (!silent) {
+            joinError.textContent = res?.error || 'Gagal masuk ke server.';
+          }
+          return;
+        }
+        currentPlayer = res.player;
+        savePlayer(currentPlayer);
+        latestState = res.state;
+        showBuzzerScreen();
+      });
+    }
+
+    // Submit join form
+    joinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      if (!name) {
+        joinError.textContent = 'Isi nama tim dulu ya!';
+        return;
+      }
+
+      const saved = loadSavedPlayer();
+      const payload = {
+        playerId: saved?.playerId || undefined,
+        name,
+        color: selectedColor,
+        sound: selectedSound,
+      };
+      joinServer(payload);
+    });
+
+    // Switch team button
+    document.getElementById('btnSwitchTeam').addEventListener('click', () => {
+      socket.emit('player:leave');
+      clearSavedPlayer();
+      showJoinScreen();
+      currentPlayer = null;
+    });
+
+    // Render Buzzer UI based on server state
+    function renderBuzzerUI(state) {
+      if (!currentPlayer) return;
+      const { round } = state;
+
+      roundPill.textContent = `RONDE #${round.number}`;
+      buzzerScreen.classList.remove('state-winner', 'state-locked');
+      buzzerBtn.classList.remove('winner-style', 'locked-style');
+
+      if (!isConnected) {
+        buzzerBtn.disabled = true;
+        buzzerBtn.classList.add('locked-style');
+        buzzerIcon.textContent = '📡';
+        buzzerLabel.textContent = 'OFFLINE';
+        statusBox.innerHTML = `
+          <div class="status-main">Menghubungkan ulang...</div>
+          <div class="status-sub">Pastikan WiFi / internet tetap aktif</div>
+        `;
+        return;
+      }
+
+      if (round.status === 'ready') {
+        buzzInFlight = false;
+        buzzerBtn.disabled = false;
+        buzzerIcon.textContent = LccSounds.getMeta(currentPlayer.sound).icon;
+        buzzerLabel.textContent = 'PENCET!';
+        statusBox.innerHTML = `
+          <div class="status-main" style="color: #34d399;">SIAP!</div>
+          <div class="status-sub">Tekan tombol secepatnya begitu tahu jawaban</div>
+        `;
+      } else if (round.status === 'buzzed' && round.winner) {
+        buzzerBtn.disabled = true;
+        const isMe = round.winner.playerId === currentPlayer.playerId;
+
+        if (isMe) {
+          buzzerScreen.classList.add('state-winner');
+          buzzerBtn.classList.add('winner-style');
+          buzzerIcon.textContent = '🏆';
+          buzzerLabel.textContent = 'DULUAN!';
+          statusBox.innerHTML = `
+            <div class="status-main" style="color: #6ee7b7;">KAMU PENCET DULUAN!</div>
+            <div class="status-sub">Silakan jawab — tunggu Host reset ronde</div>
+          `;
+        } else {
+          buzzerScreen.classList.add('state-locked');
+          buzzerBtn.classList.add('locked-style');
+          buzzerIcon.textContent = '🔒';
+          buzzerLabel.textContent = 'TERKUNCI';
+          statusBox.innerHTML = `
+            <div class="winner-pill">
+              <span style="width: 12px; height: 12px; border-radius: 50%; background: ${escapeHtml(round.winner.color)}; display: inline-block;"></span>
+              <span>${escapeHtml(round.winner.name)} duluan!</span>
+            </div>
+            <div class="status-sub">Tombol terkunci sampai Host klik Reset</div>
+          `;
+        }
+      }
+    }
+
+    // Ultra-fast Buzzer Press Handler (pointerdown = instant response on mobile!)
+    function handleBuzz(e) {
+      if (e) e.preventDefault();
+      if (!currentPlayer || !isConnected) return;
+
+      if (buzzerBtn.disabled || buzzInFlight) {
+        vibrate(35);
+        return;
+      }
+
+      buzzInFlight = true;
+      buzzerBtn.classList.add('pressed');
+      setTimeout(() => buzzerBtn.classList.remove('pressed'), 140);
+
+      socket.emit('player:buzz', (res) => {
+        buzzInFlight = false;
+        if (res && res.isWinner) {
+          vibrate([120, 40, 120]);
+        } else {
+          vibrate(50);
+        }
+      });
+    }
+
+    buzzerBtn.addEventListener('pointerdown', handleBuzz);
+
+    // Keyboard support if tested from laptop/desktop
+    window.addEventListener('keydown', (e) => {
+      if (buzzerScreen.classList.contains('hidden')) return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        handleBuzz();
+      }
+    });
+
+    // Socket events
+    socket.on('connect', () => {
+      isConnected = true;
+      offlineBanner.classList.add('hidden');
+
+      const saved = currentPlayer || loadSavedPlayer();
+      if (saved && saved.name) {
+        joinServer(saved, true);
+      } else if (latestState) {
+        renderBuzzerUI(latestState);
+      }
+    });
+
+    socket.on('disconnect', () => {
+      isConnected = false;
+      offlineBanner.classList.remove('hidden');
+      if (latestState) renderBuzzerUI(latestState);
+    });
+
+    socket.on('state:update', (state) => {
+      latestState = state;
+      if (currentPlayer) {
+        renderBuzzerUI(state);
+      }
+    });
+
+    socket.on('round:reset', () => {
+      vibrate(40);
+    });
+
+    socket.on('player:kicked', () => {
+      clearSavedPlayer();
+      currentPlayer = null;
+      showJoinScreen();
+      joinError.textContent = 'Kamu dikeluarkan oleh Host. Silakan masuk lagi.';
+    });
+
+    // Pre-fill saved team if exists while connecting
+    const initialSaved = loadSavedPlayer();
+    if (initialSaved && initialSaved.name) {
+      nameInput.value = initialSaved.name;
+      applyTeamColor(initialSaved.color || '#ef4444');
+      applyTeamSound(initialSaved.sound || 'bell');
+    }
+  </script>
+</body>
+</html>

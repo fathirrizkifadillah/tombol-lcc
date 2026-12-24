@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tombol LCC — Layar Host (Laptop)</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ready: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --accent: #3b82f6;
+      --winner-color: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top center, #131c31 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ready);
+      box-shadow: 0 0 8px var(--ready);
+    }
+
+    .dot.offline {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #243047;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    select.control-select {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Audio unlock notice */
+    .audio-banner {
+      background: rgba(245, 158, 11, 0.14);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      padding: 9px 24px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .audio-banner.hidden {
+      display: none;
+    }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 20px;
+      padding: 20px 24px 28px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Stage Card */
+    .stage {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 540px;
+      overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stage.state-ready {
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 0 60px rgba(16, 185, 129, 0.08) inset;
+    }
+
+    .stage.state-buzzed {
+      border-color: var(--winner-color);
+      box-shadow:
+        0 0 80px color-mix(in srgb, var(--winner-color) 28%, transparent) inset,
+        0 18px 50px color-mix(in srgb, var(--winner-color) 22%, transparent);
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 2;
+    }
+
+    .round-badge {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+    }
+
+    .status-chip {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      border-radius: 999px;
+    }
+
+    .status-chip.ready {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-chip.buzzed {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .stage-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 12px;
+      z-index: 2;
+    }
+
+    /* Ready Visual */
+    .ready-pulse {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.35), rgba(16, 185, 129, 0.08));
+      border: 3px solid rgba(16, 185, 129, 0.7);
+      display: grid;
+      place-items: center;
+      font-size: 54px;
+      margin: 0 auto 24px;
+      animation: pulseRing 2s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 28px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .ready-title {
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #ecfdf5;
+    }
+
+    .ready-sub {
+      margin-top: 10px;
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    /* Winner Visual */
+    .winner-eyebrow {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 14px;
+    }
+
+    .winner-name-card {
+      padding: 20px 40px;
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--winner-color) 20%, #0f172a);
+      border: 3px solid var(--winner-color);
+      box-shadow: 0 12px 40px color-mix(in srgb, var(--winner-color) 35%, transparent);
+      animation: popIn 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-width: 100%;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .winner-name {
+      font-size: clamp(2.8rem, 7vw, 5.4rem);
+      font-weight: 900;
+      line-height: 1.08;
+      word-break: break-word;
+      color: #ffffff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .winner-meta {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .runner-ups {
+      margin-top: 24px;
+      width: 100%;
+      max-width: 520px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    .runner-ups-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .runner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      font-size: 0.92rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .runner-row:first-of-type {
+      border-top: none;
+    }
+
+    .runner-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .runner-delta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 0.85rem;
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .stage-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding-top: 16px;
+      z-index: 2;
+    }
+
+    .btn-reset {
+      padding: 16px 36px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-reset:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-reset:active {
+      transform: scale(0.97);
+    }
+
+    .btn-reset.subtle {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      font-size: 0.92rem;
+      padding: 11px 20px;
+      color: var(--muted);
+    }
+
+    .btn-reset.subtle:hover {
+      color: var(--text);
+      background: #243047;
+    }
+
+    .kbd {
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-weight: 700;
+    }
+
+    /* Sidebar */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    /* Player List */
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .player-empty {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+    }
+
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .player-item.is-winner {
+      border-color: var(--winner-color);
+      background: color-mix(in srgb, var(--winner-color) 16%, var(--surface-2));
+    }
+
+    .player-item.is-offline {
+      opacity: 0.52;
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .color-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-status {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .player-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-sound-mini {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-sound-mini:hover {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+
+    .btn-kick {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-kick:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    /* QR Panel */
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qr-img-wrap {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .qr-img-wrap:hover {
+      transform: scale(1.03);
+    }
+
+    .qr-img-wrap img {
+      display: block;
+      width: 185px;
+      height: 185px;
+    }
+
+    .url-box {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .ip-selector {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+    }
+
+    .tunnel-details {
+      width: 100%;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tunnel-details summary {
+      cursor: pointer;
+      color: #93c5fd;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .tunnel-form {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Modal QR Fullscreen */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 28px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .modal-card img {
+      width: 300px;
+      height: 300px;
+      background: #fff;
+      padding: 12px;
+      border-radius: 18px;
+    }
+
+    .modal-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #93c5fd;
+      word-break: break-all;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .stage {
+        min-height: 400px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🔔</div>
+      <div>
+        <h1>TOMBOL LCC</h1>
+        <p>Layar Host — Lomba Cerdas Cermat</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <span class="pill" id="connPill">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">Terhubung</span>
+      </span>
+
+      <select class="control-select" id="soundPreset" title="Pilih mode suara buzzer">
+        <option value="team" selected>🎯 Suara Masing-Masing Tim</option>
+      </select>
+
+      <button class="btn" id="btnTestSound" type="button">🔊 Tes Suara</button>
+      <button class="btn" id="btnMute" type="button">🔇 Mute</button>
+      <button class="btn btn-primary" id="btnBigQr" type="button">📱 Perbesar QR</button>
+    </div>
+  </header>
+
+  <div class="audio-banner" id="audioBanner">
+    <span>⚠️ Browser menahan suara otomatis. <strong>Klik di sini</strong> atau klik <strong>Tes Suara</strong> sekali agar suara bel otomatis bunyi saat HP memencet.</span>
+  </div>
+
+  <main>
+    <!-- Main Stage -->
+    <section class="stage state-ready" id="stage">
+      <div class="stage-top">
+        <span class="round-badge" id="roundBadge">RONDE #1</span>
+        <span class="status-chip ready" id="statusChip">● SIAP PENCET</span>
+      </div>
+
+      <div class="stage-center" id="stageCenter">
+        <!-- Ready View -->
+        <div id="readyView">
+          <div class="ready-pulse">🔔</div>
+          <div class="ready-title">SIAP!</div>
+          <p class="ready-sub" id="readySub">
+            Menunggu peserta memencet tombol dari HP masing-masing...
+          </p>
+        </div>
+
+        <!-- Winner View -->
+        <div id="winnerView" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+          <div class="winner-eyebrow">🏆 YANG PENCET DULUAN</div>
+          <div class="winner-name-card">
+            <div class="winner-name" id="winnerName">TIM A</div>
+          </div>
+          <div class="winner-meta" id="winnerMeta"></div>
+
+          <div class="runner-ups hidden" id="runnerUpsBox">
+            <div class="runner-ups-title">Pencetan berikutnya (selisih waktu)</div>
+            <div id="runnerUpsList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-bottom">
+        <button class="btn-reset subtle" id="btnReset" type="button">
+          🔄 Reset Ronde <span class="kbd">Spasi</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Sidebar -->
+    <aside>
+      <!-- Connected Teams -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            📱 Peserta Terhubung
+            <span class="count-badge" id="playerCount">0 Online</span>
+          </div>
+          <button class="btn hidden" id="btnClearOffline" style="padding: 4px 10px; font-size: 0.75rem;" type="button">
+            Bersihkan Offline
+          </button>
+        </div>
+        <div class="player-list" id="playerList">
+          <div class="player-empty">
+            Belum ada HP yang masuk.<br />Scan QR Code di bawah pakai HP peserta.
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Join Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔗 Scan QR untuk HP Peserta</div>
+        </div>
+
+        <div class="qr-box">
+          <div class="qr-img-wrap" id="qrWrap" title="Klik untuk perbesar QR">
+            <img id="qrImage" alt="QR Code Join LCC" />
+          </div>
+
+          <div class="url-box">
+            <input class="url-input" id="joinUrlInput" readonly value="Memuat link..." />
+            <button class="btn" id="btnCopyUrl" type="button">Salin</button>
+          </div>
+
+          <select class="ip-selector hidden" id="ipSelector" title="Pilih alamat IP jaringan"></select>
+
+          <details class="tunnel-details">
+            <summary>🌐 Pakai Tunneling (ngrok / cloudflared)?</summary>
+            <div class="tunnel-form">
+              <span>Tempel link tunnel kamu di bawah ini supaya QR otomatis ikut berubah:</span>
+              <div class="url-box">
+                <input
+                  class="url-input"
+                  id="customTunnelInput"
+                  placeholder="https://xxx.trycloudflare.com"
+                />
+                <button class="btn btn-primary" id="btnApplyTunnel" type="button">Pakai</button>
+              </div>
+              <button class="btn" id="btnResetQrLocal" type="button" style="font-size: 0.78rem; padding: 6px 10px;">
+                Kembali ke IP WiFi Lokal
+              </button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Fullscreen QR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-card">
+      <h2 style="font-size: 1.35rem; font-weight: 800;">Scan pakai HP Peserta</h2>
+      <p style="color: var(--muted); font-size: 0.9rem;">
+        Pastikan HP terhubung ke WiFi/Hotspot yang sama (atau lewat link tunnel).
+      </p>
+      <img id="modalQrImage" alt="QR Code Besar" />
+      <div class="modal-url" id="modalQrUrl"></div>
+      <button class="btn btn-primary" id="btnCloseModal" type="button" style="width: 100%; padding: 12px;">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/sounds.js"></script>
+  <script>
+    const socket = io();
+
+    // DOM Elements
+    const stage = document.getElementById('stage');
+    const roundBadge = document.getElementById('roundBadge');
+    const statusChip = document.getElementById('statusChip');
+    const readyView = document.getElementById('readyView');
+    const readySub = document.getElementById('readySub');
+    const winnerView = document.getElementById('winnerView');
+    const winnerName = document.getElementById('winnerName');
+    const winnerMeta = document.getElementById('winnerMeta');
+    const runnerUpsBox = document.getElementById('runnerUpsBox');
+    const runnerUpsList = document.getElementById('runnerUpsList');
+    const btnReset = document.getElementById('btnReset');
+    const playerList = document.getElementById('playerList');
+    const playerCount = document.getElementById('playerCount');
+    const btnClearOffline = document.getElementById('btnClearOffline');
+    const connDot = document.getElementById('connDot');
+    const connText = document.getElementById('connText');
+
+    // QR Elements
+    const qrImage = document.getElementById('qrImage');
+    const modalQrImage = document.getElementById('modalQrImage');
+    const modalQrUrl = document.getElementById('modalQrUrl');
+    const joinUrlInput = document.getElementById('joinUrlInput');
+    const ipSelector = document.getElementById('ipSelector');
+    const customTunnelInput = document.getElementById('customTunnelInput');
+    const qrModal = document.getElementById('qrModal');
+
+    // Audio Elements
+    const audioBanner = document.getElementById('audioBanner');
+    const soundPreset = document.getElementById('soundPreset');
+    const btnTestSound = document.getElementById('btnTestSound');
+    const btnMute = document.getElementById('btnMute');
+
+    let isMuted = false;
+    let lastRoundStatus = 'ready';
+    let networkIps = [];
+    let currentJoinUrl = '';
+    let testSoundIdx = 0;
+
+    // Populate override sound presets
+    (function populateHostSounds() {
+      const group = document.createElement('optgroup');
+      group.label = 'Paksa 1 Suara untuk Semua';
+      LccSounds.LIST.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.icon} ${s.name}`;
+        group.appendChild(opt);
+      });
+      soundPreset.appendChild(group);
+    })();
+
+    // ==========================================
+    // Web Audio API (Shared Offline Synth)
+    // ==========================================
+    LccSounds.onUnlock(() => {
+      audioBanner.classList.add('hidden');
+    });
+
+    function ensureAudioUnlocked() {
+      LccSounds.unlock();
+      if (LccSounds.isUnlocked()) {
+        audioBanner.classList.add('hidden');
+      }
+    }
+
+    ['click', 'keydown', 'pointerdown'].forEach((evt) => {
+      window.addEventListener(evt, ensureAudioUnlocked, { once: false, passive: true });
+    });
+
+    function playBuzzerSound(teamSoundId) {
+      if (isMuted) return;
+      ensureAudioUnlocked();
+
+      let targetId;
+      if (soundPreset.value === 'team') {
+        targetId = teamSoundId || 'bell';
+      } else {
+        targetId = soundPreset.value;
+      }
+      LccSounds.play(targetId);
+    }
+
+    function playResetTick() {
+      if (isMuted) return;
+      LccSounds.playResetTick();
+    }
+
+    btnTestSound.addEventListener('click', () => {
+      ensureAudioUnlocked();
+      if (soundPreset.value === 'team') {
+        const sample = LccSounds.LIST[testSoundIdx % LccSounds.LIST.length];
+        testSoundIdx += 1;
+        LccSounds.play(sample.id);
+        btnTestSound.textContent = `🔊 ${sample.icon} ${sample.name}`;
+        clearTimeout(btnTestSound._t);
+        btnTestSound._t = setTimeout(() => {
+          btnTestSound.textContent = '🔊 Tes Suara';
+        }, 1600);
+      } else {
+        LccSounds.play(soundPreset.value);
+      }
+    });
+
+    audioBanner.addEventListener('click', () => {
+      ensureAudioUnlocked();
+      LccSounds.play('bell');
+    });
+
+    btnMute.addEventListener('click', () => {
+      isMuted = !isMuted;
+      btnMute.textContent = isMuted ? '🔊 Unmute' : '🔇 Mute';
+      btnMute.classList.toggle('btn-warning', isMuted);
+    });
+
+    // ==========================================
+    // QR Code & URL Management
+    // ==========================================
+    function normalizePlayUrl(raw) {
+      let clean = raw.trim();
+      if (!clean) return '';
+      if (!/^https?:\/\//i.test(clean)) {
+        const isLocalIp = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(clean);
+        clean = (isLocalIp ? 'http://' : 'https://') + clean;
+      }
+      try {
+        const parsed = new URL(clean);
+        if (parsed.pathname === '/' || parsed.pathname === '') {
+          parsed.pathname = '/play';
+        }
+        return parsed.toString();
+      } catch {
+        return clean;
+      }
+    }
+
+    async function updateQr(url) {
+      if (!url) return;
+      currentJoinUrl = url;
+      joinUrlInput.value = url;
+      modalQrUrl.textContent = url;
+
+      try {
+        const res = await fetch('/api/qr?url=' + encodeURIComponent(url));
+        const data = await res.json();
+        if (data.qrDataUrl) {
+          qrImage.src = data.qrDataUrl;
+          modalQrImage.src = data.qrDataUrl;
+        }
+      } catch (err) {
+        console.error('Gagal load QR:', err);
+      }
+    }
+
+    async function loadNetworkInfo() {
+      const hostName = window.location.hostname;
+      const isLocalHost = hostName === 'localhost' || hostName === '127.0.0.1' || hostName === '::1';
+
+      try {
+        const res = await fetch('/api/network-info');
+        const data = await res.json();
+        networkIps = data.ips || [];
+
+        if (networkIps.length > 1) {
+          ipSelector.innerHTML = '';
+          networkIps.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = item.url;
+            opt.textContent = `${item.name} — ${item.address}`;
+            ipSelector.appendChild(opt);
+          });
+          ipSelector.classList.remove('hidden');
+        }
+
+        // If host page itself was opened through a tunnel/public domain, use that origin!
+        if (!isLocalHost) {
+          updateQr(`${window.location.origin}/play`);
+        } else {
+          updateQr(data.primaryUrl);
+        }
+      } catch {
+        updateQr(`${window.location.origin}/play`);
+      }
+    }
+
+    ipSelector.addEventListener('change', () => {
+      updateQr(ipSelector.value);
+    });
+
+    document.getElementById('btnApplyTunnel').addEventListener('click', () => {
+      const normalized = normalizePlayUrl(customTunnelInput.value);
+      if (normalized) {
+        updateQr(normalized);
+      }
+    });
+
+    document.getElementById('btnResetQrLocal').addEventListener('click', () => {
+      customTunnelInput.value = '';
+      if (networkIps.length > 0) {
+        updateQr(networkIps[0].url);
+      } else {
+        updateQr(`${window.location.origin}/play`);
+      }
+    });
+
+    document.getElementById('btnCopyUrl').addEventListener('click', async () => {
+      if (!currentJoinUrl) return;
+      try {
+        await navigator.clipboard.writeText(currentJoinUrl);
+        const btn = document.getElementById('btnCopyUrl');
+        btn.textContent = 'Tersalin!';
+        setTimeout(() => (btn.textContent = 'Salin'), 1500);
+      } catch {
+        joinUrlInput.select();
+        document.execCommand('copy');
+      }
+    });
+
+    // QR Modal
+    const openModal = () => qrModal.classList.add('open');
+    const closeModal = () => qrModal.classList.remove('open');
+    document.getElementById('btnBigQr').addEventListener('click', openModal);
+    document.getElementById('qrWrap').addEventListener('click', openModal);
+    document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) closeModal();
+    });
+
+    // ==========================================
+    // Socket.IO Real-Time State Rendering
+    // ==========================================
+    function formatClock(ts) {
+      const d = new Date(ts);
+      const pad = (n, len = 2) => String(n).padStart(len, '0');
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderState(state) {
+      const { round, players } = state;
+      roundBadge.textContent = `RONDE #${round.number}`;
+
+      const onlineCount = players.filter((p) => p.connected).length;
+      const offlineCount = players.length - onlineCount;
+      playerCount.textContent = `${onlineCount} Online`;
+      btnClearOffline.classList.toggle('hidden', offlineCount === 0);
+
+      // Render stage
+      if (round.status === 'buzzed' && round.winner) {
+        document.documentElement.style.setProperty('--winner-color', round.winner.color || '#ef4444');
+        stage.classList.remove('state-ready');
+        stage.classList.add('state-buzzed');
+
+        statusChip.textContent = '🔒 TERKUNCI';
+        statusChip.className = 'status-chip buzzed';
+
+        readyView.classList.add('hidden');
+        winnerView.classList.remove('hidden');
+
+        winnerName.textContent = round.winner.name;
+        const winnerSoundMeta = LccSounds.getMeta(round.winner.sound);
+        winnerMeta.innerHTML = `
+          <span>⏱️ Waktu pencet: <strong>${formatClock(round.winner.timestamp)}</strong></span>
+          <span>•</span>
+          <span>${winnerSoundMeta.icon} ${escapeHtml(winnerSoundMeta.name)}</span>
+          <span>•</span>
+          <span>Tombol HP lain terkunci</span>
+        `;
+
+        // Runner-ups
+        if (round.runnerUps && round.runnerUps.length > 0) {
+          runnerUpsBox.classList.remove('hidden');
+          runnerUpsList.innerHTML = round.runnerUps
+            .map(
+              (r, idx) => `
+              <div class="runner-row">
+                <span class="runner-name">
+                  <span style="color: var(--muted);">#${idx + 2}</span>
+                  <span class="color-swatch" style="background: ${escapeHtml(r.color)}; width: 10px; height: 10px;"></span>
+                  <span>${escapeHtml(r.name)}</span>
+                </span>
+                <span class="runner-delta">+${escapeHtml(r.deltaSec || (r.deltaMs / 1000).toFixed(10))} dtk</span>
+              </div>
+            `
+            )
+            .join('');
+        } else {
+          runnerUpsBox.classList.add('hidden');
+        }
+
+        btnReset.classList.remove('subtle');
+      } else {
+        stage.classList.remove('state-buzzed');
+        stage.classList.add('state-ready');
+
+        statusChip.textContent = '● SIAP PENCET';
+        statusChip.className = 'status-chip ready';
+
+        winnerView.classList.add('hidden');
+        readyView.classList.remove('hidden');
+
+        readySub.textContent =
+          onlineCount > 0
+            ? `${onlineCount} HP peserta siap. Silakan pencet tombol di HP secepatnya!`
+            : 'Belum ada peserta. Scan QR Code di samping pakai HP peserta untuk mulai.';
+
+        btnReset.classList.add('subtle');
+      }
+
+      lastRoundStatus = round.status;
+
+      // Render player list
+      if (players.length === 0) {
+        playerList.innerHTML = `
+          <div class="player-empty">
+            Belum ada HP yang masuk.<br />Scan QR Code di bawah pakai HP peserta.
+          </div>
+        `;
+      } else {
+        playerList.innerHTML = players
+          .map((p) => {
+            const isWinner = round.winner && round.winner.playerId === p.playerId;
+            const sMeta = LccSounds.getMeta(p.sound);
+            return `
+              <div class="player-item ${isWinner ? 'is-winner' : ''} ${p.connected ? '' : 'is-offline'}">
+                <div class="player-info">
+                  <span class="color-swatch" style="background: ${escapeHtml(p.color)};"></span>
+                  <div style="min-width: 0;">
+                    <div class="player-name">${isWinner ? '🏆 ' : ''}${escapeHtml(p.name)}</div>
+                    <div class="player-status">${p.connected ? '● Online' : '○ Terputus'} · ${sMeta.icon} ${escapeHtml(sMeta.name)}</div>
+                  </div>
+                </div>
+                <div class="player-actions">
+                  <button class="btn-sound-mini" title="Tes suara ${escapeHtml(p.name)}" onclick="previewTeamSound('${escapeHtml(sMeta.id)}')">🔊</button>
+                  <button class="btn-kick" title="Hapus peserta" onclick="kickPlayer('${escapeHtml(p.playerId)}')">✕</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function triggerReset() {
+      socket.emit('host:reset');
+      playResetTick();
+    }
+
+    window.kickPlayer = function (playerId) {
+      socket.emit('host:kick', playerId);
+    };
+
+    window.previewTeamSound = function (soundId) {
+      ensureAudioUnlocked();
+      LccSounds.play(soundId);
+    };
+
+    btnReset.addEventListener('click', triggerReset);
+    btnClearOffline.addEventListener('click', () => socket.emit('host:clear-offline'));
+
+    // Spacebar or R key resets round quickly (unless typing in an input)
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') {
+        return;
+      }
+      if (e.code === 'Space' || e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        triggerReset();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Socket events
+    socket.on('connect', () => {
+      connDot.classList.remove('offline');
+      connText.textContent = 'Terhubung';
+      socket.emit('host:join');
+    });
+
+    socket.on('disconnect', () => {
+      connDot.classList.add('offline');
+      connText.textContent = 'Terputus...';
+    });
+
+    socket.on('buzz:winner', (payload) => {
+      playBuzzerSound(payload?.winner?.sound);
+    });
+
+    socket.on('state:update', (state) => {
+      renderState(state);
+    });
+
+    // Init
+    loadNetworkInfo();
+  </script>
+</body>
+</html>
